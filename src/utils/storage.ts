@@ -1,7 +1,16 @@
-import { GameData, LevelRecord, MistakeRecord, RankRecord, GarbageType } from '../types';
+import { GameData, LevelRecord, MistakeRecord, RankRecord, GarbageType, CategoryStat } from '../types';
 import { TOTAL_LEVELS } from '../data/questions';
 
 const STORAGE_KEY = 'garbage-sorting-game-data';
+
+function getDefaultCategoryStats(): Record<GarbageType, CategoryStat> {
+  return {
+    recycle: { total: 0, correct: 0 },
+    hazardous: { total: 0, correct: 0 },
+    kitchen: { total: 0, correct: 0 },
+    other: { total: 0, correct: 0 },
+  };
+}
 
 function getDefaultData(): GameData {
   const levels: LevelRecord[] = [];
@@ -19,6 +28,7 @@ function getDefaultData(): GameData {
     totalScore: 0,
     totalQuestions: 0,
     totalCorrect: 0,
+    categoryStats: getDefaultCategoryStats(),
     mistakes: {},
     leaderboard: [],
     playerName: '',
@@ -35,6 +45,7 @@ export function loadData(): GameData {
       ...defaults,
       ...parsed,
       levels: parsed.levels && parsed.levels.length > 0 ? parsed.levels : defaults.levels,
+      categoryStats: { ...defaults.categoryStats, ...parsed.categoryStats },
       mistakes: parsed.mistakes || {},
       leaderboard: parsed.leaderboard || [],
     };
@@ -88,13 +99,19 @@ export function completeLevel(
 /** 记录答题统计 */
 export function recordAnswers(
   data: GameData,
-  results: { questionId: number; correct: boolean; selected: GarbageType }[],
+  results: { questionId: number; correct: boolean; selected: GarbageType; answer: GarbageType }[],
 ): GameData {
-  const newData = { ...data, mistakes: { ...data.mistakes } };
+  const newData = { ...data, mistakes: { ...data.mistakes }, categoryStats: { ...data.categoryStats } };
   newData.totalQuestions += results.length;
   newData.totalCorrect += results.filter(r => r.correct).length;
 
   for (const r of results) {
+    const cat = newData.categoryStats[r.answer];
+    newData.categoryStats[r.answer] = {
+      total: cat.total + 1,
+      correct: cat.correct + (r.correct ? 1 : 0),
+    };
+
     if (!r.correct) {
       const existing = newData.mistakes[r.questionId];
       if (existing) {

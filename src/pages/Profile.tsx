@@ -123,6 +123,46 @@ const Profile: React.FC<ProfileProps> = ({ gameData, onBack, onMistakes, updateD
         </div>
       </div>
 
+      {/* 分类正确率 */}
+      <div className="section-title">🎯 分类正确率</div>
+      <div style={{ background: 'white', borderRadius: 14, padding: 16, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+        {GARBAGE_TYPES.map(gt => {
+          const stat = gameData.categoryStats[gt.key];
+          const acc = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+          return (
+            <div key={gt.key} style={{ marginBottom: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: 18 }}>{gt.icon}</span>
+                  <span style={{ fontWeight: 600, color: gt.color }}>{gt.label}</span>
+                </span>
+                <span style={{ fontWeight: 600, color: stat.total > 0 ? gt.color : '#ccc' }}>
+                  {stat.total > 0 ? `${acc}%` : '暂无数据'}
+                </span>
+              </div>
+              <div style={{
+                width: '100%',
+                height: 8,
+                background: '#f0f0f0',
+                borderRadius: 4,
+                overflow: 'hidden',
+              }}>
+                <div style={{
+                  width: `${stat.total > 0 ? acc : 0}%`,
+                  height: '100%',
+                  background: gt.color,
+                  borderRadius: 4,
+                  transition: 'width 0.3s ease',
+                }} />
+              </div>
+              <div style={{ fontSize: 12, color: '#999', marginTop: 4, textAlign: 'right' }}>
+                {stat.correct} / {stat.total} 题
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       {/* 错题本入口 */}
       <div className="section-title">📝 学习工具</div>
       <button className="btn btn-secondary" onClick={onMistakes} style={{ textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

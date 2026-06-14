@@ -77,7 +77,7 @@ const Quiz: React.FC<QuizProps> = ({ level, updateData, onFinish, onBack }) => {
       setSelected(type);
       setIsCorrect(correct);
 
-      const result: AnswerResult = { questionId: q.id, correct, selected: type };
+      const result: AnswerResult = { questionId: q.id, correct, selected: type, answer: q.answer };
       const newAnswers = [...answersRef.current, result];
       answersRef.current = newAnswers;
 
@@ -132,7 +132,7 @@ const Quiz: React.FC<QuizProps> = ({ level, updateData, onFinish, onBack }) => {
     comboRef.current = 0;
 
     const q = questions[indexRef.current];
-    const result: AnswerResult = { questionId: q.id, correct: false, selected: 'other' };
+    const result: AnswerResult = { questionId: q.id, correct: false, selected: 'other', answer: q.answer };
     const newAnswers = [...answersRef.current, result];
     answersRef.current = newAnswers;
 

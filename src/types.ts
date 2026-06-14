@@ -26,6 +26,13 @@ export interface AnswerResult {
   questionId: number;
   correct: boolean;
   selected: GarbageType;
+  answer: GarbageType;
+}
+
+/** 单类垃圾统计 */
+export interface CategoryStat {
+  total: number;
+  correct: number;
 }
 
 /** 排行榜记录 */
@@ -50,6 +57,7 @@ export interface GameData {
   totalScore: number;
   totalQuestions: number;
   totalCorrect: number;
+  categoryStats: Record<GarbageType, CategoryStat>;
   mistakes: Record<number, MistakeRecord>;
   leaderboard: RankRecord[];
   playerName: string;
