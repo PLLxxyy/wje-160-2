@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { GameData, GarbageType, AnswerResult, GARBAGE_TYPES } from '../types';
 import { getQuestionsForLevel, QUESTIONS_PER_LEVEL } from '../data/questions';
-import { recordAnswers, completeLevel } from '../utils/storage';
+import { recordAnswers, completeLevel, recordSingleAnswer } from '../utils/storage';
 import { ProgressBar } from '../components/ProgressBar';
 import { Lives } from '../components/Lives';
 import { Timer } from '../components/Timer';
@@ -81,6 +81,8 @@ const Quiz: React.FC<QuizProps> = ({ level, updateData, onFinish, onBack }) => {
       const newAnswers = [...answersRef.current, result];
       answersRef.current = newAnswers;
 
+      updateData(prev => recordSingleAnswer(prev, result));
+
       if (correct) {
         scoreRef.current += POINTS_PER_CORRECT;
         comboRef.current += 1;
@@ -119,7 +121,7 @@ const Quiz: React.FC<QuizProps> = ({ level, updateData, onFinish, onBack }) => {
         }
       }, 600);
     },
-    [finishQuiz, questions],
+    [finishQuiz, questions, updateData],
   );
 
   const handleTimeout = useCallback(() => {
@@ -135,6 +137,8 @@ const Quiz: React.FC<QuizProps> = ({ level, updateData, onFinish, onBack }) => {
     const result: AnswerResult = { questionId: q.id, correct: false, selected: 'other', answer: q.answer };
     const newAnswers = [...answersRef.current, result];
     answersRef.current = newAnswers;
+
+    updateData(prev => recordSingleAnswer(prev, result));
 
     livesRef.current -= 1;
     setLives(l => l - 1);
@@ -154,7 +158,7 @@ const Quiz: React.FC<QuizProps> = ({ level, updateData, onFinish, onBack }) => {
         setTimerResetKey(k => k + 1);
       }
     }, 600);
-  }, [finishQuiz, questions]);
+  }, [finishQuiz, questions, updateData]);
 
   if (currentIndex >= QUESTIONS_PER_LEVEL || lives <= 0) return null;
 

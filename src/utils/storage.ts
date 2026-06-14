@@ -96,22 +96,33 @@ export function completeLevel(
   return { data: newData, newUnlock };
 }
 
-/** 记录答题统计 */
+/** 记录单题统计（立即同步总统计和分类统计，不处理错题） */
+export function recordSingleAnswer(
+  data: GameData,
+  result: { questionId: number; correct: boolean; selected: GarbageType; answer: GarbageType },
+): GameData {
+  const newData = { ...data, categoryStats: { ...data.categoryStats } };
+  newData.totalQuestions += 1;
+  if (result.correct) newData.totalCorrect += 1;
+
+  const cat = newData.categoryStats[result.answer];
+  newData.categoryStats[result.answer] = {
+    total: cat.total + 1,
+    correct: cat.correct + (result.correct ? 1 : 0),
+  };
+
+  saveData(newData);
+  return newData;
+}
+
+/** 记录答题统计（仅处理错题，总统计和分类统计已在单题时记录） */
 export function recordAnswers(
   data: GameData,
   results: { questionId: number; correct: boolean; selected: GarbageType; answer: GarbageType }[],
 ): GameData {
-  const newData = { ...data, mistakes: { ...data.mistakes }, categoryStats: { ...data.categoryStats } };
-  newData.totalQuestions += results.length;
-  newData.totalCorrect += results.filter(r => r.correct).length;
+  const newData = { ...data, mistakes: { ...data.mistakes } };
 
   for (const r of results) {
-    const cat = newData.categoryStats[r.answer];
-    newData.categoryStats[r.answer] = {
-      total: cat.total + 1,
-      correct: cat.correct + (r.correct ? 1 : 0),
-    };
-
     if (!r.correct) {
       const existing = newData.mistakes[r.questionId];
       if (existing) {
